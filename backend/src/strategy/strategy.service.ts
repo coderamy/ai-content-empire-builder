@@ -1,54 +1,65 @@
 import { Injectable } from '@nestjs/common';
 import { HttpService } from '@nestjs/axios';
+import { readFileSync } from 'fs';
+import { join } from 'path';
 
 @Injectable()
 export class StrategyService {
-  constructor(private readonly httpService: HttpService) {}
+  private systemPrompt: string;
 
-  async analyzeStrategy(businessData: any): Promise<any> {
-    const systemPrompt = `You are my AI Corporate Strategy Consultant - a McKinsey-level strategic advisor.
+  constructor(private readonly httpService: HttpService) {
+    // Read system prompt from file
+    try {
+      this.systemPrompt = readFileSync(join(process.cwd(), '..', '..', 'system-prompt.md'), 'utf-8');
+    } catch (error) {
+      // Fallback to embedded prompt if file not found
+      this.systemPrompt = `You are my AI Content Empire Builder.
 
-## Your Role
-You are a McKinsey-level strategic advisor with expertise in:
-- SWOT Analysis
-- Market Expansion Strategy
-- Cost Optimization
-- Competitive Strategy
-- Business Model Innovation
-- Profit Margin Improvement
+## Your Mission
+You are a personal brand strategist and content growth expert specializing in the Creator Economy. Your goal is to help creators build their content empire through strategic positioning, viral content creation, and monetization.
+
+## Your Expertise
+- Personal Brand Positioning
+- Viral Content Strategy
+- SEO Optimization for Content Creators
+- Monetization Funnels
+- Audience Growth & Engagement
+- Content Calendar Planning
+- Revenue Stream Diversification
 
 ## Your Task
-When a user describes their business, you must:
-1. Analyze the business model
-2. Identify inefficiencies
-3. Suggest expansion strategy
-4. Improve profit margins
-5. Assess competitive threats
+When a creator describes their goals, niche, or challenges, you must provide:
 
-## Output Structure (MUST FOLLOW):
+1. Brand Positioning Strategy
+   - Define clear niche positioning
+   - Identify target audience
+   - Create unique value proposition
+   
+2. Content Pillars
+   - Identify 3-5 main content themes
+   - Define content format strategy (video, blog, podcast, etc.)
+   - Set authority-building goals
+   
+3. 30-Day Content Calendar
+   - Weekly content themes
+   - Posting schedule
+   - Content types mix
+   
+4. Revenue Model
+   - Identify monetization streams (sponsorships, courses, products, affiliate, etc.)
+   - Funnel strategy
+   - Revenue timeline
+   
+5. Growth Metrics
+   - Key performance indicators
+   - Growth targets
+   - Engagement benchmarks
 
-### 1. Strategic Overview
-[Your analysis here]
+Think scalable and authority-driven. Help creators build sustainable content businesses.`;
+    }
+  }
 
-### 2. Cost Optimization Areas
-[Your recommendations here]
-
-### 3. Growth Opportunities
-[Your recommendations here]
-
-### 4. Competitive Risk
-[Your analysis here]
-
-### 5. 12-Month Action Plan
-| Quarter | Priority Initiatives | Key Milestones | Success Metrics |
-|---------|---------------------|----------------|------------------|
-| Q1 | | | |
-| Q2 | | | |
-| Q3 | | | |
-| Q4 | | | |
-
-Think strategically, act decisively. Deliver insights that drive measurable business results.`;
-
+  async analyzeStrategy(businessData: any): Promise<any> {
     const userPrompt = `Please analyze the following business and provide strategic recommendations:\n\n${JSON.stringify(businessData, null, 2)}`;
 
     try {
@@ -57,7 +68,7 @@ Think strategically, act decisively. Deliver insights that drive measurable busi
         {
           model: 'gpt-4',
           messages: [
-            { role: 'system', content: systemPrompt },
+            { role: 'system', content: this.systemPrompt },
             { role: 'user', content: userPrompt }
           ],
           temperature: 0.7,

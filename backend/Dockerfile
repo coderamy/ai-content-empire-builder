@@ -8,6 +8,9 @@ RUN npm install
 
 COPY . .
 
-EXPOSE 3001
+# Copy system-prompt.md from root
+COPY ../system-prompt.md ./
+
+EXPOSE 3002
 
 CMD ["npm", "run", "start:dev"]

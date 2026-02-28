@@ -5,6 +5,6 @@ async function bootstrap() {
   const app = await NestFactory.create(AppModule);
   app.enableCors();
   await app.listen(3002);
-  console.log('AI Corporate Strategy Consultant running on http://localhost:3002');
+  console.log('AI Content Empire Builder running on http://localhost:3002');
 }
 bootstrap();
